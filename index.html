@@ -286,7 +286,7 @@ footer .names-s{font-family:var(--script);font-size:44px}
 @media (prefers-reduced-motion:reduce){.motion *{animation:none!important;transition:none!important}}
 .hero-blur{display:none}
 @media (min-width:760px){.hero-blur{display:block;position:absolute;inset:-60px;background-size:cover;background-position:center;filter:blur(34px) brightness(.62) saturate(.9)}.hero-bg{background-size:contain;background-repeat:no-repeat;background-position:center}}
-.hero-bg.slide{opacity:0;transition:opacity 1.6s ease}
+.hero-bg.slide{opacity:0;transition:opacity 1s ease}
 .hero-bg.slide.on{opacity:1}
 .motion .hero-bg.slide{animation:kenburns 16s ease-in-out infinite alternate}
 .motion .hero-bg.slide.first{animation:heroIn 1.6s cubic-bezier(.2,.7,.2,1),kenburns 16s ease-in-out 1.6s infinite alternate}
@@ -445,7 +445,7 @@ function render(){
   var hdr=root.querySelector(".hero"), hin=hdr.querySelector(".hero-in");
   slides.slice(1).forEach(function(s){hdr.insertBefore(s,hin)});
   clearInterval(render._s);
-  if(slides.length>1){var si=0;render._s=setInterval(function(){slides[si].classList.remove("on");si=(si+1)%slides.length;slides[si].classList.add("on");blur.style.backgroundImage=slides[si].style.backgroundImage},6000)}
+  if(slides.length>1){var si=0;render._s=setInterval(function(){slides[si].classList.remove("on");si=(si+1)%slides.length;slides[si].classList.add("on");blur.style.backgroundImage=slides[si].style.backgroundImage},3500)}
 
   var gal=null, fotos=(S.fotos||[]).filter(safeUrl);
   if(fotos.length){gal=el("div",{class:"polaroids"});fotos.forEach(function(f){gal.appendChild(el("figure",{class:"polaroid"},[img(f,"Foto do casal")]))})}
