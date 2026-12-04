@@ -284,6 +284,8 @@ footer .names-s{font-family:var(--script);font-size:44px}
 .motion .overlay.on{animation:ovIn .35s ease}
 .motion .overlay.on .modal{animation:modalIn .5s cubic-bezier(.2,.7,.2,1)}
 @media (prefers-reduced-motion:reduce){.motion *{animation:none!important;transition:none!important}}
+.hero-blur{display:none}
+@media (min-width:760px){.hero-blur{display:block;position:absolute;inset:-60px;background-size:cover;background-position:center;filter:blur(34px) brightness(.62) saturate(.9)}.hero-bg{background-size:contain;background-repeat:no-repeat;background-position:center}}
 .hidden{display:none!important}
 </style>
 </head>
@@ -419,8 +421,9 @@ function render(){
   var root=$("#root"); root.textContent="";
   var bg=el("div",{class:"hero-bg"+(safeUrl(S.capa)?"":" empty")});
   if(safeUrl(S.capa)) bg.style.backgroundImage="url(\""+safeUrl(S.capa).replace(/"/g,"%22")+"\")";
+  var blur=el("div",{class:"hero-blur"}); blur.style.backgroundImage=bg.style.backgroundImage;
   var rsvpOn=S.rsvpAtivo!==false;
-  root.appendChild(el("header",{class:"hero"},[bg,el("div",{class:"hero-in"},[
+  root.appendChild(el("header",{class:"hero"},[blur,bg,el("div",{class:"hero-in"},[
     el("div",{class:"eyebrow",text:"Vamos nos casar"}),
     el("h1",{class:"names"},[S.noivo||"",el("span",{class:"amp",text:"&"}),S.noiva||""]),
     el("div",{class:"date",text:fmtDate()}),
