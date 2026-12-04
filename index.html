@@ -553,28 +553,26 @@ function openGift(g){
   m.appendChild(el("button",{class:"x",text:"×","aria-label":"Fechar",onclick:closeModal}));
   var key=pixKey();
   m.appendChild(el("div",{class:"m-head"},[(g&&giftPic(g,"noimg"))||el("div",{class:"noimg",text:"♡"}),
-    el("div",null,[el("h3",{text:g?g.nome:"Presente livre"}),g?el("div",{class:"val",text:money(g.valor)}):null])]));
+    el("div",null,[el("h3",{text:g?g.nome:"Pix de qualquer valor"}),g?el("div",{class:"val",text:money(g.valor)}):null])]));
   if(!key){m.appendChild(el("p",{class:"small",text:"Os noivos ainda não configuraram a chave Pix. Volte em breve!"}));showModal();return}
-  var valor=g?Number(g.valor)||0:0, inp=null;
-  if(!g){
-    inp=el("input",{inputmode:"decimal",placeholder:"0,00","aria-label":"Valor do presente"});
-    m.appendChild(el("div",{class:"small",text:"Quanto você quer presentear?"}));
-    m.appendChild(el("div",{class:"amount-in"},[el("span",{text:"R$"}),inp]));
-  }
-  m.appendChild(el("ol",{class:"steps"},[
-    el("li",{text:"Toque em “Copiar Pix” abaixo."}),
-    el("li",{text:"Abra o app do seu banco e escolha Pix › Pix Copia e Cola."}),
-    el("li",{text:g?"Cole o código — o valor de "+money(valor)+" já vem preenchido. É só confirmar!":"Cole o código, confira o valor e confirme."})
-  ]));
+  var valor=g?Number(g.valor)||0:0;
   var stack=el("div",{class:"stack"});
-  stack.appendChild(el("button",{class:"btn block",text:"Copiar Pix (copia e cola)",onclick:function(){
-    var v=g?valor:parseMoney(inp.value);
-    if(!g&&!v){toast("Digite um valor primeiro");inp.focus();return}
-    copy(brcode(v),"Pix copiado! Agora cole no app do banco ♡");
-  }}));
-  stack.appendChild(el("div",{class:"small",style:"text-align:center;margin-top:6px",text:"Prefere digitar o valor? Copie só a chave:"}));
-  stack.appendChild(el("div",{class:"keybox",text:key}));
-  stack.appendChild(el("button",{class:"btn ghost block",text:"Copiar só a chave Pix",onclick:function(){copy(key,"Chave Pix copiada!")}}));
+  if(g){
+    m.appendChild(el("ol",{class:"steps"},[
+      el("li",{text:"Toque em “Copiar Pix” abaixo."}),
+      el("li",{text:"Abra o app do seu banco e escolha Pix › Pix Copia e Cola."}),
+      el("li",{text:"Cole o código — o valor de "+money(valor)+" já vem preenchido. É só confirmar!"})
+    ]));
+    stack.appendChild(el("button",{class:"btn block",text:"Copiar Pix (copia e cola)",onclick:function(){copy(brcode(valor),"Pix copiado! Agora cole no app do banco ♡")}}));
+  } else {
+    m.appendChild(el("ol",{class:"steps"},[
+      el("li",{text:"Toque em “Copiar chave Pix” abaixo."}),
+      el("li",{text:"Abra o app do seu banco, vá em Pix e escolha pagar com chave."}),
+      el("li",{text:"Cole a chave, escolha o valor que quiser e confirme."})
+    ]));
+    stack.appendChild(el("div",{class:"keybox",text:key}));
+    stack.appendChild(el("button",{class:"btn block",text:"Copiar chave Pix",onclick:function(){copy(key,"Chave Pix copiada! Agora cole no app do banco ♡")}}));
+  }
   if(S.pix.nome) stack.appendChild(el("div",{class:"small",style:"text-align:center",text:"O Pix vai aparecer em nome de "+S.pix.nome+"."}));
   m.appendChild(stack);
   showModal();
