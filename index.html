@@ -37,11 +37,18 @@ button{font:inherit;cursor:pointer}
 .cd span{font-size:11px;letter-spacing:.14em;text-transform:uppercase;opacity:.85}
 .hero-cta{display:inline-block;margin-top:22px;padding:12px 24px;border-radius:999px;background:#fff;color:var(--ink);text-decoration:none;font-weight:600;font-size:15px}
 
-.cat-chips{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 12px;margin:26px -22px 0;padding-left:22px;padding-right:22px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
-.cat-chips::-webkit-scrollbar{display:none}
-.cat-chips button{flex:none;border:1px solid var(--line);background:#fff;color:var(--muted);border-radius:999px;padding:8px 15px;font-size:13px;font-weight:600;white-space:nowrap;transition:background .15s,color .15s}
-.cat-chips button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
-@media(min-width:760px){.cat-chips{flex-wrap:wrap;justify-content:center;overflow:visible;margin-left:0;margin-right:0}}
+.cat-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-top:22px}
+@media(min-width:760px){.cat-grid{grid-template-columns:repeat(3,1fr);gap:22px}}
+.cat-card{font:inherit;color:inherit;text-align:left;padding:0;cursor:pointer;transition:transform .2s,box-shadow .2s}
+.cat-card:hover{transform:translateY(-2px);box-shadow:0 14px 30px -18px rgba(60,40,20,.35)}
+.cat-card .ph{aspect-ratio:4/3}
+.cat-card .ph .noimg svg{width:58%;height:58%}
+.cat-card h3{font-family:var(--serif);font-size:20px;font-weight:600;line-height:1.2}
+.cat-card .meta{font-size:13px;color:var(--muted)}
+.cat-card .go{margin-top:auto;padding-top:6px;font-size:13px;font-weight:600;color:var(--sage-d)}
+.cat-open{display:flex;flex-direction:column;align-items:center;margin-top:10px}
+.cat-back{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;padding:8px 16px;font-size:13px;font-weight:600;align-self:flex-start}
+.cat-open .cat-title{align-self:stretch;margin-top:22px}
 .lang-sw{position:fixed;top:14px;right:14px;z-index:45;display:flex;gap:2px;padding:3px;border-radius:999px;background:rgba(255,255,255,.88);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);box-shadow:0 6px 20px -8px rgba(0,0,0,.35)}
 .lang-sw button{border:0;background:transparent;color:var(--ink);font-size:12px;font-weight:600;letter-spacing:.08em;padding:6px 11px;border-radius:999px;min-width:38px}
 .lang-sw button.on{background:var(--ink);color:#fff}
@@ -494,48 +501,62 @@ function render(){
   var giftsBox=el("div",{id:"gifts-box"}), groups=[], byCat={};
   (S.presentes||[]).forEach(function(g){var c=(g.categoria||"").trim();if(!byCat[c]){byCat[c]=[];groups.push(c)}byCat[c].push(g)});
   if(GIFT_CAT!=="*"&&groups.indexOf(GIFT_CAT)<0) GIFT_CAT="*";
-  var chips=null;
-  if(groups.length>1){
-    chips=el("div",{class:"cat-chips",role:"tablist","aria-label":L("Categorias de presentes","Gift categories")});
-    [["*",L("Todas","All")]].concat(groups.filter(Boolean).map(function(c){return [c,tc(c)]})).forEach(function(o){
-      chips.appendChild(el("button",{type:"button",role:"tab",class:GIFT_CAT===o[0]?"on":"","aria-selected":String(GIFT_CAT===o[0]),text:o[1],onclick:function(){
-        GIFT_CAT=o[0];
-        Array.prototype.forEach.call(chips.children,function(b){var on=b===this;b.classList.toggle("on",on);b.setAttribute("aria-selected",String(on))},this);
-        drawGifts();
-        try{this.scrollIntoView({inline:"center",block:"nearest",behavior:"smooth"})}catch(e){}
-      }}));
-    });
+  var CAT_ICON={"Presentes com a nossa cara":"tenis","Fundo de emergência matrimonial":"cofrinho","Lua de mel dos sonhos":"aviao","Experiências e mimos para o casal":"tacas","Eletrodomésticos":"geladeira","Cozinha e mesa posta":"panelas","Quarto e enxoval":"cama","Para a casa":"casa","Limpeza e organização":"vassoura"};
+  function catPic(c){
+    var ic=CAT_ICON[c]; if(!ICONES[ic]){var f=byCat[c].filter(function(g){return g.icone&&ICONES[g.icone]})[0];ic=f&&f.icone}
+    var withImg=byCat[c].filter(function(g){return safeUrl(g.img)})[0];
+    if(!ic&&withImg) return img(withImg.img,tc(c));
+    if(!ic) return art("tiny","noimg");
+    var d=el("div",{class:"noimg icon"});d.innerHTML=ICONES[ic];return d;
   }
+  function openCat(c){GIFT_CAT=c;drawGifts();var t=$("#presentes .gifts-intro")||$("#presentes");var y=(giftsBox.getBoundingClientRect().top+(window.scrollY||0))-70;try{window.scrollTo({top:y,behavior:"smooth"})}catch(e){window.scrollTo(0,y)}}
   function drawGifts(){
     giftsBox.textContent="";
-    if(S.livre&&GIFT_CAT==="*"){
-      var fp=art("tiny","free-pic");
-      giftsBox.appendChild(el("article",{class:"free-wide"},[fp,el("div",{class:"free-body"},[
-        el("div",{class:"caps",text:L("Do seu jeito","Your way")}),
-        el("h3",{text:L("Pix de qualquer valor","A Pix gift of any amount")}),
-        el("p",{text:L("Prefere escolher quanto presentear? Fique à vontade!","Would you rather choose how much to give? Feel free!")}),
-        el("button",{class:"btn",text:L("Presentear","Give a gift"),onclick:function(){openGift(null)}})
-      ])]));
-    }
-    groups.forEach(function(c){
-      if(GIFT_CAT!=="*"&&c!==GIFT_CAT) return;
-      if(c) giftsBox.appendChild(el("h3",{class:"cat-title",text:tc(c)}));
-      var cd=S.catDesc&&S.catDesc[c];if(cd) giftsBox.appendChild(el("p",{class:"cat-desc",text:tc(cd)}));
-      var grid=el("div",{class:"grid"});giftsBox.appendChild(grid);
-      byCat[c].forEach(function(g){
-        var ph=el("div",{class:"ph"},[giftPic(g,"noimg")||art("tiny","noimg")]);
-        grid.appendChild(el("article",{class:"card"},[ph,el("div",{class:"body"},[
-          el("h3",{text:tc(g.nome)||L("Presente","Gift")}),
-          el("div",{class:"price",text:money(g.valor)}),
-          el("button",{class:"btn block",text:L("Presentear","Give this gift"),onclick:function(){openGift(g)}})
+    if(GIFT_CAT==="*"){
+      if(S.livre){
+        var fp=art("tiny","free-pic");
+        giftsBox.appendChild(el("article",{class:"free-wide"},[fp,el("div",{class:"free-body"},[
+          el("div",{class:"caps",text:L("Do seu jeito","Your way")}),
+          el("h3",{text:L("Pix de qualquer valor","A Pix gift of any amount")}),
+          el("p",{text:L("Prefere escolher quanto presentear? Fique à vontade!","Would you rather choose how much to give? Feel free!")}),
+          el("button",{class:"btn",text:L("Presentear","Give a gift"),onclick:function(){openGift(null)}})
         ])]));
+      }
+      var cg=el("div",{class:"cat-grid"});giftsBox.appendChild(cg);
+      groups.forEach(function(c){
+        var list=byCat[c], n=list.length;
+        var min=Math.min.apply(null,list.map(function(g){return Number(g.valor)||0}).filter(function(v){return v>0}).concat([Infinity]));
+        var meta=(EN()?(n+(n>1?" gifts":" gift")):(n+(n>1?" presentes":" presente")))+(isFinite(min)?" · "+L("a partir de ","from ")+money(min):"");
+        cg.appendChild(el("button",{type:"button",class:"card cat-card",onclick:function(){openCat(c)}},[
+          el("div",{class:"ph"},[catPic(c)]),
+          el("div",{class:"body"},[
+            el("h3",{text:c?tc(c):L("Outros presentes","Other gifts")}),
+            el("div",{class:"meta",text:meta}),
+            el("div",{class:"go",text:L("Ver presentes →","See gifts →")})
+          ])
+        ]));
       });
+      return;
+    }
+    var c=GIFT_CAT, wrap=el("div",{class:"cat-open"});giftsBox.appendChild(wrap);
+    wrap.appendChild(el("button",{type:"button",class:"cat-back",text:L("← Todas as categorias","← All categories"),onclick:function(){openCat("*")}}));
+    wrap.appendChild(el("h3",{class:"cat-title",text:c?tc(c):L("Outros presentes","Other gifts")}));
+    var cd=S.catDesc&&S.catDesc[c];if(cd) giftsBox.appendChild(el("p",{class:"cat-desc",text:tc(cd)}));
+    var grid=el("div",{class:"grid"});giftsBox.appendChild(grid);
+    byCat[c].forEach(function(g){
+      var ph=el("div",{class:"ph"},[giftPic(g,"noimg")||art("tiny","noimg")]);
+      grid.appendChild(el("article",{class:"card"},[ph,el("div",{class:"body"},[
+        el("h3",{text:tc(g.nome)||L("Presente","Gift")}),
+        el("div",{class:"price",text:money(g.valor)}),
+        el("button",{class:"btn block",text:L("Presentear","Give this gift"),onclick:function(){openGift(g)}})
+      ])]));
     });
+    giftsBox.appendChild(el("div",{style:"text-align:center;margin-top:22px"},[el("button",{type:"button",class:"cat-back",style:"align-self:center",text:L("← Voltar para as categorias","← Back to categories"),onclick:function(){openCat("*")}})]));
   }
   drawGifts();
   root.appendChild(el("section",{id:"presentes",class:"gifts-bg"},[el("div",{class:"wrap"},[
     secTitle(L("Lista de presentes","Gift registry"),L("Presenteie os noivos","Give the couple a gift")),
-    el("p",{class:"gifts-intro",text:tc(S.intro||"")}),chips,giftsBox
+    el("p",{class:"gifts-intro",text:tc(S.intro||"")}),giftsBox
   ])]));
 
   if(rsvpOn) root.appendChild(el("section",{id:"confirmar",class:"rsvp-bg"},[el("div",{class:"wrap"},[
