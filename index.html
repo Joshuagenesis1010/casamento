@@ -146,7 +146,8 @@ footer .names-s{font-family:var(--serif);font-size:30px;color:var(--ink)}
 .choice{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
 .choice button{border:1px solid var(--line);background:#fff;border-radius:12px;padding:12px 8px;font-weight:600;color:var(--muted);min-height:48px}
 .choice button.on{background:var(--sage);color:#fff;border-color:var(--sage)}
-.rsvp-done{text-align:center} .inv-head{text-align:center;margin-bottom:12px} .inv-head h3{font-family:var(--serif);font-size:28px;font-weight:600;margin:4px 0} .g-all{display:flex;gap:8px;justify-content:center;margin:4px 0 8px} .g-list{margin-bottom:16px} .g-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid rgba(0,0,0,.08)} .g-row b{font-weight:500;font-size:15px} .g-row .choice{display:flex;gap:6px;margin:0;flex:none} .g-row .choice button{padding:7px 12px;font-size:13px;flex:none} .g-row .choice button.no.on{background:var(--rose);border-color:var(--rose);color:#fff} .link-btn{display:block;margin:12px auto 0;background:none;border:0;color:var(--sage);text-decoration:underline;cursor:pointer;font-size:13px}
+.rsvp-done{text-align:center} .inv-head{text-align:center;margin-bottom:12px} .inv-head h3{font-family:var(--serif);font-size:28px;font-weight:600;margin:4px 0} .g-row{flex-wrap:wrap}.g-row b{flex:1 1 100%}.g-row .choice{flex:1 1 100%}
+.g-all{display:flex;gap:8px;justify-content:center;margin:4px 0 8px} .g-list{margin-bottom:16px} .g-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid rgba(0,0,0,.08)} .g-row b{font-weight:500;font-size:15px} .g-row .choice{display:flex;gap:6px;margin:0;flex:none} .g-row .choice button{padding:7px 12px;font-size:13px;flex:none} .g-row .choice button.no.on{background:var(--rose);border-color:var(--rose);color:#fff} .link-btn{display:block;margin:12px auto 0;background:none;border:0;color:var(--sage);text-decoration:underline;cursor:pointer;font-size:13px}
 .rsvp-done .big{font-family:var(--serif);font-size:48px;color:var(--rose);line-height:1}
 .rsvp-done h3{font-family:var(--serif);font-size:28px;font-weight:600;margin:6px 0}
 .rsvp-done p{color:var(--muted);margin:0 0 16px}
@@ -295,6 +296,7 @@ footer .names-s{font-family:var(--script);font-size:44px}
 .motion .hero-bg.slide{animation:kenburns 16s ease-in-out infinite alternate}
 .motion .hero-bg.slide.first{animation:heroIn 1.6s cubic-bezier(.2,.7,.2,1),kenburns 16s ease-in-out 1.6s infinite alternate}
 .hidden{display:none!important}
+.g-row .choice{display:flex;width:100%}.g-row .choice > button{flex:1 1 0;min-width:0;white-space:normal;padding:9px 8px;line-height:1.25}
 </style>
 </head>
 <body>
@@ -590,7 +592,7 @@ box.textContent="";
 var st=inv.p.map(function(){return null}), rows=[];
 var lista=el("div",{class:"g-list"});
 inv.p.forEach(function(nm,k){
-var s=el("button",{type:"button",text:L("Vai","Attending")}), n=el("button",{type:"button",class:"no",text:L("Não vai","Not attending")});
+var s=el("button",{type:"button",text:L("Confirmar presença","Will attend")}), n=el("button",{type:"button",class:"no",text:L("Não poderei comparecer","Unable to attend")});
 function set(v){st[k]=v;s.classList.toggle("on",v===true);n.classList.toggle("on",v===false)}
 s.addEventListener("click",function(){set(true)});n.addEventListener("click",function(){set(false)});
 rows.push(set);
@@ -609,7 +611,7 @@ inv.p.length>1?todos:null,lista,field(L("Recado","Note"),msg),btn,troca
 ]);
 form.addEventListener("submit",function(e){
 e.preventDefault();
-if(st.indexOf(null)>-1){toast(L("Marque “Vai” ou “Não vai” para todos","Please mark “Attending” or “Not attending” for everyone"));return}
+if(st.indexOf(null)>-1){toast(L("Marque “Confirmar presença” ou “Não poderei comparecer” para todos","Please choose “Will attend” or “Unable to attend” for everyone"));return}
 if(!SB){toast(L("A confirmação vai funcionar quando o site estiver publicado","RSVP will work once the site is published"));return}
 var vao=inv.p.filter(function(x,k){return st[k]}), nao=inv.p.filter(function(x,k){return !st[k]});
 var rec=msg.value.trim().slice(0,400);
